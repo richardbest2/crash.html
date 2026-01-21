@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Crash Game</title>
+  <style>
+    body {
+      background: #0f172a;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+    }
+    h1 { color: #22c55e; }
+    #multiplier {
+      font-size: 50px;
+      margin: 20px;
+    }
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 6px;
+    }
+    .start { background: #22c55e; }
+    .cashout { background: #facc15; }
+    .lose { color: red; }
+  </style>
+</head>
+
+<body>
+
+<h1>💥 Crash Game</h1>
+<p>Balance: <span id="balance">1000</span> coins</p>
+
+<div id="multiplier">1.00x</div>
+
+<button class="start" onclick="startGame()">Start</button>
+<button class="cashout" onclick="cashOut()">Cash Out</button>
+
+<p id="result"></p>
+
+<script>
+  let balance = 1000;
+  let multiplier = 1.0;
+  let crashPoint = 0;
+  let gameRunning = false;
+  let interval;
+
+  function startGame() {
+    if (gameRunning) return;
+
+    document.getElementById("result").innerText = "";
+    multiplier = 1.0;
+    crashPoint = (Math.random() * 4 + 1).toFixed(2); // 1.00x - 5.00x
+    gameRunning = true;
+
+    interval = setInterval(() => {
+      multiplier += 0.05;
+      document.getElementById("multiplier").innerText =
+        multiplier.toFixed(2) + "x";
+
+      if (multiplier >= crashPoint) {
+        endGame(false);
+      }
+    }, 100);
+  }
+
+  function cashOut() {
+    if (!gameRunning) return;
+    balance += Math.floor(multiplier * 10);
+    endGame(true);
+  }
+
+  function endGame(win) {
+    clearInterval(interval);
+    gameRunning = false;
+
+    if (win) {
+      document.getElementById("result").innerText =
+        "✅ You cashed out at " + multiplier.toFixed(2) + "x";
+    } else {
+      document.getElementById("result").innerText =
+        "💥 Crashed at " + crashPoint + "x";
+    }
+
+    document.getElementById("balance").innerText = balance;
+  }
+</script>
+
+</body>
+</html>
